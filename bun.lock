@@ -1,0 +1,14 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "dependencies": {
+        "@ponpoko-app/surface-sdk": "file:vendor/ponpoko-app-surface-sdk-1.9.1.tgz",
+      },
+    },
+  },
+  "packages": {
+    "@ponpoko-app/surface-sdk": ["@ponpoko-app/surface-sdk@vendor/ponpoko-app-surface-sdk-1.9.1.tgz", { "bin": { "ponpoko-surface": "./bin/ponpoko-surface.mjs" } }, "sha512-+b/9zm/TnJtBvsaS5LlEMPdITXU2/M9WkhkwcAe3Wtghrp+iWV/8bO1ars8iyYLeyvvW07XiodZ1ru+b+/0axQ=="],
+  }
+}

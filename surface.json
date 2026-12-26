@@ -1,0 +1,54 @@
+{
+  "backend": {
+    "command": "backend.js"
+  },
+  "contributes": [
+    {
+      "slot": "nav",
+      "title": "Graphic Content Studio"
+    }
+  ],
+  "description": "สตูดิโอทำรูปโพสต์และสไลด์โซเชียล: การ์ดเดี่ยว คารูเซล ธีมและเทมเพลตของแบรนด์ พร้อม Export PNG 1x/2x ภาษาไทย",
+  "entry": "pages/editor/index.html",
+  "id": "graphic-content-studio",
+  "methods": [
+    "app.status",
+    "drafts.list",
+    "drafts.save",
+    "drafts.delete",
+    "drafts.duplicate",
+    "themes.list",
+    "themes.save",
+    "themes.delete",
+    "templates.list",
+    "templates.save",
+    "templates.delete",
+    "templates.duplicate",
+    "seed.apply",
+    "image.read",
+    "export.save",
+    "export.save_folder"
+  ],
+  "name": "Graphic Content Studio",
+  "pages": [
+    {
+      "entry": "pages/editor/index.html",
+      "id": "editor",
+      "status": "ready",
+      "summary": "แถบบนเลือกโหมดและบันทึก คลังดราฟต์ด้านซ้าย เวที preview กลาง inspector ธีม/เทมเพลตขวา และแถบสไลด์ด้านล่าง",
+      "title": "ตัวสร้างการ์ดและคารูเซล"
+    },
+    {
+      "entry": "pages/library/index.html",
+      "id": "library",
+      "status": "ready",
+      "summary": "ค้นหาและกรองดราฟต์ทั้งหมดใน SQLite ดูแคปชันและรายละเอียด ทำสำเนา ลบ หรือเปิดแก้ไข",
+      "title": "คลังดราฟต์"
+    }
+  ],
+  "sandbox": {
+    "filesystem": "user",
+    "network": "none"
+  },
+  "version": "0.1.1"
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="th" data-pp-ready="pending">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>คลังดราฟต์ · Graphic Content Studio</title>
+  <link rel="stylesheet" href="../../sdk-tokens.css">
+  <link rel="stylesheet" href="../../sdk-components.css">
+  <link rel="stylesheet" href="../../surface.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <div id="app" class="pp-app gcs-app gcs-single-page">
+    <div id="host-banner" class="pp-banner" data-tone="error" role="alert" hidden></div>
+
+    <header class="pp-app-topbar">
+      <span class="pp-app-title">คลังดราฟต์</span>
+      <span class="gcs-topbar-spacer"></span>
+      <button class="pp-button" type="button" id="lib-refresh">รีเฟรช</button>
+      <button class="pp-button" type="button" id="lib-new" data-variant="primary">สร้างการ์ดใหม่</button>
+    </header>
+
+    <main class="pp-main pp-pane gcs-lib-layout">
+      <section class="gcs-lib-summary" id="lib-summary" aria-label="สรุปคลัง">
+        <div class="pp-stat">
+          <span class="pp-stat-label">ดราฟต์ทั้งหมด</span>
+          <span class="pp-stat-value pp-num" id="stat-drafts">—</span>
+        </div>
+        <div class="pp-stat">
+          <span class="pp-stat-label">คารูเซล</span>
+          <span class="pp-stat-value pp-num" id="stat-carousels">—</span>
+        </div>
+        <div class="pp-stat">
+          <span class="pp-stat-label">สไลด์รวม</span>
+          <span class="pp-stat-value pp-num" id="stat-slides">—</span>
+        </div>
+        <div class="pp-stat">
+          <span class="pp-stat-label">ธีมของฉัน</span>
+          <span class="pp-stat-value pp-num" id="stat-themes">—</span>
+        </div>
+        <div class="pp-stat">
+          <span class="pp-stat-label">เทมเพลต</span>
+          <span class="pp-stat-value pp-num" id="stat-templates">—</span>
+        </div>
+      </section>
+
+      <section class="gcs-lib-filters" aria-label="ค้นหาและกรอง">
+        <input class="pp-input" id="lib-search" type="search" placeholder="ค้นหาหัวข้อ แท็ก หรือแคปชัน" aria-label="ค้นหาดราฟต์">
+        <select class="pp-input" id="lib-filter-theme" aria-label="กรองตามธีม"></select>
+        <select class="pp-input" id="lib-filter-template" aria-label="กรองตามเทมเพลต"></select>
+        <select class="pp-input" id="lib-filter-aspect" aria-label="กรองตามอัตราส่วน">
+          <option value="all">ทุกอัตราส่วน</option>
+          <option value="1:1">1:1</option>
+          <option value="4:5">4:5</option>
+          <option value="16:9">16:9</option>
+          <option value="9:16">9:16</option>
+        </select>
+      </section>
+
+      <div class="gcs-lib-columns">
+        <div style="min-width:0;display:flex;flex-direction:column;overflow:hidden;">
+          <div id="lib-state" style="padding:0 var(--pp-space-4);"></div>
+          <div id="lib-list" class="gcs-lib-list" role="list"></div>
+        </div>
+        <aside id="lib-detail" class="gcs-lib-detail" aria-label="รายละเอียดดราฟต์"></aside>
+      </div>
+    </main>
+
+    <footer class="pp-app-statusbar gcs-statusbar">
+      <span id="lib-status-left">พร้อมใช้งาน</span>
+      <span id="lib-status-right">—</span>
+    </footer>
+  </div>
+</body>
+</html>

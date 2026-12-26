@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="th" data-pp-ready="pending">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ตัวสร้างการ์ด · Graphic Content Studio</title>
+  <link rel="stylesheet" href="../../sdk-tokens.css">
+  <link rel="stylesheet" href="../../sdk-components.css">
+  <link rel="stylesheet" href="../../surface.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <div id="app" class="pp-app gcs-app" data-pp-layout="three-pane-inspector">
+    <div id="host-banner" class="pp-banner" data-tone="error" role="alert" hidden></div>
+
+    <header class="pp-app-topbar">
+      <button class="pp-icon-button" type="button" data-pp-toggle="sidebar" aria-expanded="true" aria-label="ยุบหรือขยายคลังดราฟต์" data-pp-tooltip="ยุบ/ขยายคลังดราฟต์">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="pp-app-title">Graphic Content Studio</span>
+
+      <div class="pp-segmented" id="mode-switch" role="group" aria-label="โหมดการสร้าง">
+        <button type="button" data-mode="single" aria-pressed="true">การ์ดเดี่ยว</button>
+        <button type="button" data-mode="carousel" aria-pressed="false">คารูเซล</button>
+      </div>
+
+      <div class="pp-segmented" id="aspect-switch" role="group" aria-label="อัตราส่วนภาพ">
+        <button type="button" data-aspect="1:1" aria-pressed="false">1:1</button>
+        <button type="button" data-aspect="4:5" aria-pressed="true">4:5</button>
+        <button type="button" data-aspect="16:9" aria-pressed="false">16:9</button>
+        <button type="button" data-aspect="9:16" aria-pressed="false">9:16</button>
+      </div>
+
+      <span class="gcs-topbar-spacer"></span>
+
+      <span id="save-status" class="gcs-save-status" role="status" data-state="idle">พร้อมแก้ไข</span>
+
+      <button class="pp-button" type="button" id="btn-save" data-variant="primary">บันทึก</button>
+      <button class="pp-icon-button gcs-topbar-ghost" type="button" id="btn-present" aria-label="นำเสนอเต็มจอ" data-pp-tooltip="Fullscreen Present">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M9 9l6 3-6 3z"/></svg>
+      </button>
+      <button class="pp-icon-button gcs-topbar-ghost" type="button" id="btn-export" aria-label="Export PNG" data-pp-tooltip="Export PNG 1x/2x">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>
+      </button>
+    </header>
+
+    <nav class="pp-sidebar pp-pane" aria-label="คลังดราฟต์">
+      <div class="pp-pane-header">
+        <h2 class="pp-pane-title">คลังดราฟต์</h2>
+        <div class="pp-pane-actions">
+          <button class="pp-icon-button gcs-topbar-ghost" type="button" id="btn-refresh-drafts" data-pp-backend-refresh aria-label="โหลดคลังดราฟต์ใหม่" data-pp-tooltip="โหลดจาก backend ใหม่">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 5v4h-4"/></svg>
+          </button>
+          <button class="pp-icon-button" type="button" id="btn-library" aria-label="เปิดคลังดราฟต์ทั้งหมด" data-pp-tooltip="คลังดราฟต์ทั้งหมด">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6v12H4zM14 6h6v6h-6zM14 16h6v2h-6z"/></svg>
+          </button>
+          <button class="pp-icon-button" type="button" id="btn-new-draft" aria-label="สร้างการ์ดใหม่" data-pp-tooltip="สร้างการ์ดใหม่">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="pp-pane-body">
+        <input class="pp-input" id="draft-search" type="search" placeholder="ค้นหาหัวข้อ แท็ก หรือแคปชัน" aria-label="ค้นหาดราฟต์">
+        <div class="gcs-form-grid">
+          <div class="pp-field">
+            <label for="draft-filter-theme">ธีม</label>
+            <select class="pp-input" id="draft-filter-theme"></select>
+          </div>
+          <div class="pp-field">
+            <label for="draft-filter-aspect">อัตราส่วน</label>
+            <select class="pp-input" id="draft-filter-aspect">
+              <option value="all">ทั้งหมด</option>
+              <option value="1:1">1:1</option>
+              <option value="4:5">4:5</option>
+              <option value="16:9">16:9</option>
+              <option value="9:16">9:16</option>
+            </select>
+          </div>
+        </div>
+        <div id="library-state"></div>
+        <div id="draft-list" class="gcs-list" role="list"></div>
+      </div>
+    </nav>
+
+    <main class="pp-main pp-pane">
+      <div class="pp-pane-header">
+        <h1 class="pp-pane-title">เวทีการ์ด</h1>
+        <div class="pp-pane-actions">
+          <span id="stage-counter" class="pp-badge">1 / 1</span>
+          <button class="pp-icon-button gcs-topbar-ghost" type="button" data-pp-toggle="inspector" aria-expanded="true" aria-label="ยุบหรือขยายแผงควบคุม" data-pp-tooltip="ยุบ/ขยายแผงควบคุม">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="stage" class="gcs-stage">
+        <div id="drop-zone" class="gcs-canvas-frame" tabindex="0" aria-label="ตัวอย่างการ์ด ลากไฟล์ภาพมาวางเพื่อเพิ่มภาพประกอบ">
+          <canvas id="card-canvas" width="540" height="675"></canvas>
+        </div>
+        <div class="gcs-stage-meta">
+          <span id="stage-dimensions" class="pp-num">1080 × 1350</span>
+          <span>ลากไฟล์ภาพมาวางบนการ์ด หรือกด “เลือกภาพประกอบ” ใน inspector</span>
+        </div>
+      </div>
+      <section id="slide-strip" class="gcs-slide-strip" aria-label="สไลด์" hidden>
+        <div class="pp-pane-header">
+          <h2 class="pp-pane-title">สไลด์</h2>
+          <div class="pp-pane-actions">
+            <button class="pp-button" type="button" id="btn-add-slide">เพิ่มสไลด์</button>
+          </div>
+        </div>
+        <div id="slide-list" class="gcs-slide-list"></div>
+      </section>
+    </main>
+
+    <aside class="pp-inspector pp-pane" aria-label="แผงควบคุม">
+      <div class="pp-pane-header">
+        <h2 class="pp-pane-title">แผงควบคุม</h2>
+      </div>
+      <div class="pp-pane-body">
+        <div class="gcs-field-stack">
+          <h3 class="pp-section-header">เนื้อหาสไลด์</h3>
+          <div class="pp-field">
+            <label for="field-title">หัวข้อ</label>
+            <textarea class="pp-input" id="field-title" rows="2" placeholder="พิมพ์หัวข้อการ์ด"></textarea>
+          </div>
+          <div class="pp-field">
+            <label for="field-subtitle">คำโปรย</label>
+            <textarea class="pp-input" id="field-subtitle" rows="3" placeholder="คำอธิบายสั้น ๆ ใต้หัวข้อ"></textarea>
+          </div>
+          <div class="pp-field">
+            <label for="field-tags">แท็ก / ซีรีส์</label>
+            <input class="pp-input" id="field-tags" type="text" placeholder="คอนเทนต์, โซเชียล" autocomplete="off">
+          </div>
+          <div class="pp-field">
+            <label for="field-caption">แคปชันโพสต์</label>
+            <textarea class="pp-input" id="field-caption" rows="5" placeholder="เขียนแคปชันยาวสำหรับโพสต์"></textarea>
+          </div>
+        </div>
+
+        <div class="gcs-field-stack">
+          <h3 class="pp-section-header">ธีม</h3>
+          <div id="theme-list" class="gcs-swatches"></div>
+          <button class="pp-button" type="button" id="btn-open-theme">สร้าง / แก้ไขธีม</button>
+        </div>
+
+        <div class="gcs-field-stack">
+          <h3 class="pp-section-header">เทมเพลต</h3>
+          <div id="template-list" class="gcs-list"></div>
+          <button class="pp-button" type="button" id="btn-open-template">Template Studio</button>
+        </div>
+
+        <div class="gcs-field-stack">
+          <h3 class="pp-section-header">ภาพประกอบ</h3>
+          <div id="image-state" class="pp-status">ยังไม่ได้ใส่ภาพประกอบ</div>
+          <div class="pp-row">
+            <button class="pp-button" type="button" id="btn-pick-image">เลือกภาพประกอบ</button>
+            <button class="pp-button" type="button" id="btn-clear-image" data-variant="ghost">ลบภาพ</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="pp-app-statusbar gcs-statusbar">
+      <span id="status-left">พร้อมใช้งาน</span>
+      <span id="status-right">0 ดราฟต์</span>
+    </footer>
+
+    <dialog class="pp-dialog gcs-dialog-wide" id="dlg-theme" aria-label="Theme Builder">
+      <div class="gcs-dialog-head">
+        <h2>Theme Builder</h2>
+        <button class="pp-icon-button" type="button" data-pp-modal-close aria-label="ปิด Theme Builder" data-pp-tooltip="ปิด">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="gcs-dialog-columns">
+        <div class="gcs-dialog-side" id="tb-presets"></div>
+        <div class="gcs-dialog-main" id="tb-form"></div>
+      </div>
+      <div class="gcs-dialog-foot" id="tb-actions"></div>
+    </dialog>
+
+    <dialog class="pp-dialog gcs-dialog-wide" id="dlg-template" aria-label="Template Studio">
+      <div class="gcs-dialog-head">
+        <h2>Template Studio</h2>
+        <button class="pp-icon-button" type="button" data-pp-modal-close aria-label="ปิด Template Studio" data-pp-tooltip="ปิด">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="gcs-dialog-columns">
+        <div class="gcs-dialog-side" id="ts-list"></div>
+        <div class="gcs-dialog-main" id="ts-form"></div>
+      </div>
+      <div class="gcs-dialog-foot" id="ts-actions"></div>
+    </dialog>
+
+    <dialog class="pp-dialog gcs-dialog-medium" id="dlg-export" aria-label="Export PNG">
+      <div class="gcs-dialog-head">
+        <h2>Export PNG</h2>
+        <button class="pp-icon-button" type="button" data-pp-modal-close aria-label="ปิด Export" data-pp-tooltip="ปิด">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="gcs-dialog-body" id="ex-form"></div>
+      <div class="gcs-dialog-foot" id="ex-actions"></div>
+    </dialog>
+
+    <dialog class="pp-dialog gcs-present-dialog" id="dlg-present" aria-label="Fullscreen Present">
+      <div class="gcs-present-stage" id="pr-stage">
+        <canvas id="present-canvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="gcs-present-controls" id="pr-controls">
+        <button class="pp-button" type="button" id="btn-prev">ก่อนหน้า</button>
+        <span class="gcs-present-counter" id="present-counter" aria-live="polite">1 / 1</span>
+        <span class="pp-status" id="present-slide-meta">4:5 · 1080 × 1350</span>
+        <button class="pp-button" type="button" id="btn-next">ถัดไป</button>
+        <button class="pp-button" type="button" id="btn-close-present" data-variant="ghost" data-pp-modal-close>ปิด (Esc)</button>
+      </div>
+    </dialog>
+  </div>
+</body>
+</html>
