@@ -1,3 +1,5 @@
+import type { ImageLayers } from "./imageLayers";
+
 export type AspectId = "1:1" | "4:5" | "16:9" | "9:16";
 
 export type Mode = "single" | "carousel";
@@ -89,6 +91,7 @@ export interface Draft {
   themeId: string;
   templateId: string;
   imageDataUrl: string;
+  imageLayers?: ImageLayers;
   slides: Slide[];
   updatedAt: string;
 }

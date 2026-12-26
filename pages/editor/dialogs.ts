@@ -577,7 +577,6 @@ export function createExportDialog(deps: StudioDeps) {
     const draft = deps.getDraft();
     const isCarousel = draft.mode === "carousel" && draft.slides.length > 1;
     actions.innerHTML = `
-      <button class="pp-button" type="button" data-pp-modal-close data-variant="ghost">ปิด</button>
       ${isCarousel ? `<button class="pp-button" type="button" id="btn-export-folder">บันทึกทุกสไลด์ลงโฟลเดอร์</button>` : ""}
       <button class="pp-button" type="button" id="btn-export-save" data-variant="primary">บันทึก PNG (${scale}x)</button>`;
   }

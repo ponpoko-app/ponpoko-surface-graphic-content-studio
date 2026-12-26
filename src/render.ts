@@ -1,4 +1,5 @@
 import { activeSlides, parseTags, slideAt } from "./draftModel";
+import { paintBackgroundImage, paintFrameImage, paintTitleFrameImage, paintWatermarkImage } from "./imageLayers";
 import { gradientStops, hexToRgba, readableOn } from "./theme";
 import type { Draft, Slide, Template, Theme } from "./types";
 
@@ -12,6 +13,7 @@ export interface RenderOptions {
   width: number;
   height: number;
   image?: CanvasImageSource | null;
+  onImageReady?: () => void;
 }
 
 const FONT_STACK = '"Inter", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif';
@@ -368,6 +370,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, options: RenderOptions):
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   paintBackground(ctx, theme, width, height);
+  paintBackgroundImage(ctx, draft.imageLayers?.background, width, height, options.onImageReady);
 
   const panel = paintFrame(ctx, template, theme, width, height);
   const cardRadius = minSide * 0.038;
@@ -388,6 +391,12 @@ export function drawCard(ctx: CanvasRenderingContext2D, options: RenderOptions):
   }
 
   const padding = Math.max(24 * unit, minSide * 0.055);
+  paintTitleFrameImage(
+    ctx,
+    draft.imageLayers?.titleFrame,
+    { x: panel.x + padding * 0.5, y: panel.y + padding * 0.5, w: panel.width - padding, h: panel.height - padding },
+    options.onImageReady,
+  );
   const innerX = panel.x + padding;
   const innerWidth = panel.width - padding * 2;
   let cursorY = panel.y + padding;
@@ -506,6 +515,16 @@ export function drawCard(ctx: CanvasRenderingContext2D, options: RenderOptions):
     }
     ctx.restore();
   }
+
+  paintFrameImage(ctx, draft.imageLayers?.frame, width, height, options.onImageReady);
+  paintWatermarkImage(
+    ctx,
+    draft.imageLayers?.watermark,
+    width,
+    height,
+    Math.max(24 * unit, padding * 0.9),
+    options.onImageReady,
+  );
 
   ctx.restore();
 }

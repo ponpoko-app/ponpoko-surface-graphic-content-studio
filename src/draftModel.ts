@@ -1,4 +1,5 @@
 import { newId } from "./ids";
+import { normalizeImageLayers } from "./imageLayers";
 import { isAspectId } from "./theme";
 import type { Draft, Mode, Slide } from "./types";
 
@@ -65,6 +66,7 @@ export function normalizeDraft(raw: Partial<Draft> | null | undefined, fallback?
     themeId: raw?.themeId || base.themeId,
     templateId: typeof raw?.templateId === "string" ? raw.templateId : base.templateId,
     imageDataUrl: typeof raw?.imageDataUrl === "string" ? raw.imageDataUrl : base.imageDataUrl,
+    imageLayers: normalizeImageLayers(raw?.imageLayers ?? base.imageLayers),
     slides,
     updatedAt: raw?.updatedAt || base.updatedAt,
   };

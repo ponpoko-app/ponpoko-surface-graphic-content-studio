@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { normalizeImageLayers } from "../src/imageLayers";
 import type { Draft, FooterConfig, FrameConfig, Slide, Template, Theme, WatermarkConfig } from "../src/types";
 
 export interface StudioDbOptions {
@@ -134,6 +135,7 @@ function rowToDraft(row: Record<string, unknown>): Draft {
     themeId: text(row.theme_id, "preset-daylight"),
     templateId: text(row.template_id),
     imageDataUrl: text(row.image_data_url),
+    imageLayers: normalizeImageLayers(parseJson<unknown>(row.image_layers_json, {})),
     slides: cleanSlides(row.slides_json),
     updatedAt: text(row.updated_at) || new Date().toISOString(),
   };
@@ -184,9 +186,13 @@ export function openStudioDb(options: StudioDbOptions = {}): StudioDb {
     theme_id TEXT NOT NULL DEFAULT 'preset-daylight',
     template_id TEXT NOT NULL DEFAULT '',
     image_data_url TEXT NOT NULL DEFAULT '',
+    image_layers_json TEXT NOT NULL DEFAULT '{}',
     slides_json TEXT NOT NULL DEFAULT '[]',
     updated_at TEXT NOT NULL
   )`);
+  try {
+    db.run("ALTER TABLE drafts ADD COLUMN image_layers_json TEXT NOT NULL DEFAULT '{}'");
+  } catch {}
   db.run(`CREATE TABLE IF NOT EXISTS themes (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -207,7 +213,7 @@ export function openStudioDb(options: StudioDbOptions = {}): StudioDb {
     created_at TEXT NOT NULL
   )`);
 
-  const draftColumns = "id, title, subtitle, tags_json, caption, mode, aspect, theme_id, template_id, image_data_url, slides_json, updated_at";
+  const draftColumns = "id, title, subtitle, tags_json, caption, mode, aspect, theme_id, template_id, image_data_url, image_layers_json, slides_json, updated_at";
 
   function saveDraft(input: Draft): Draft {
     const id = text(input?.id) || crypto.randomUUID();
@@ -223,14 +229,15 @@ export function openStudioDb(options: StudioDbOptions = {}): StudioDb {
       themeId: text(input?.themeId, "preset-daylight"),
       templateId: text(input?.templateId),
       imageDataUrl: text(input?.imageDataUrl),
+      imageLayers: normalizeImageLayers(input?.imageLayers),
       slides: cleanSlides(JSON.stringify(Array.isArray(input?.slides) ? input.slides : [])),
       updatedAt,
     };
-    db.query(`INSERT INTO drafts (${draftColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    db.query(`INSERT INTO drafts (${draftColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET title = excluded.title, subtitle = excluded.subtitle, tags_json = excluded.tags_json,
       caption = excluded.caption, mode = excluded.mode, aspect = excluded.aspect, theme_id = excluded.theme_id,
-      template_id = excluded.template_id, image_data_url = excluded.image_data_url, slides_json = excluded.slides_json,
-      updated_at = excluded.updated_at`).run(
+      template_id = excluded.template_id, image_data_url = excluded.image_data_url, image_layers_json = excluded.image_layers_json,
+      slides_json = excluded.slides_json, updated_at = excluded.updated_at`).run(
       draft.id,
       draft.title,
       draft.subtitle,
@@ -241,6 +248,7 @@ export function openStudioDb(options: StudioDbOptions = {}): StudioDb {
       draft.themeId,
       draft.templateId,
       draft.imageDataUrl,
+      JSON.stringify(draft.imageLayers ?? {}),
       JSON.stringify(draft.slides),
       draft.updatedAt,
     );

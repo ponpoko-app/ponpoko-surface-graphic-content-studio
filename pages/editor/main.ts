@@ -1,6 +1,7 @@
 import { mountSurface } from "@ponpoko-app/surface-sdk";
 import type { MountSurfaceContext, SurfaceClient } from "@ponpoko-app/surface-sdk";
 import { createPonpokoLoader, createToastManager, errorMessage, escapeHtml, initSurfaceTooltips } from "@ponpoko-app/surface-sdk/ui";
+import { bindImageLayersPanel, IMAGE_LAYERS_CSS, renderImageLayersPanelHtml } from "../../src/imageLayers";
 import { createStudioApi } from "../../src/api";
 import {
   activeSlides,
@@ -42,6 +43,23 @@ async function runStudio({ host, storage, layout, showBanner, clearBanner }: Mou
   const stage = $("stage");
   const saveStatus = $("save-status");
   const libraryState = $("library-state");
+  const imageLayersPanel = $("image-layers-panel");
+  if (!document.getElementById("pp-img-layers-style")) {
+    const style = document.createElement("style");
+    style.id = "pp-img-layers-style";
+    style.textContent = IMAGE_LAYERS_CSS;
+    document.head.append(style);
+  }
+  const replaceKeepingScroll = (el: HTMLElement, html: string): void => {
+    const ancestors: { node: HTMLElement; top: number }[] = [];
+    let cur: HTMLElement | null = el;
+    while (cur) {
+      if (cur.scrollTop > 0) ancestors.push({ node: cur, top: cur.scrollTop });
+      cur = cur.parentElement;
+    }
+    el.innerHTML = html;
+    for (const item of ancestors) item.node.scrollTop = item.top;
+  };
   const ready = (state: string) => {
     document.documentElement.dataset.ppReady = state;
   };
@@ -130,6 +148,7 @@ async function runStudio({ host, storage, layout, showBanner, clearBanner }: Mou
         scale,
         width: aspect.width,
         height: aspect.height,
+        onImageReady: () => paintStage(),
       },
       image,
     );
@@ -227,11 +246,15 @@ async function runStudio({ host, storage, layout, showBanner, clearBanner }: Mou
   }
 
   function renderThemes(): void {
-    $("theme-list").innerHTML = renderThemeList(allThemes(), current.themeId);
+    replaceKeepingScroll($("theme-list"), renderThemeList(allThemes(), current.themeId));
   }
 
   function renderTemplates(): void {
-    $("template-list").innerHTML = renderTemplateList(templates, current.templateId);
+    replaceKeepingScroll($("template-list"), renderTemplateList(templates, current.templateId));
+  }
+
+  function renderImageLayers(): void {
+    replaceKeepingScroll(imageLayersPanel, renderImageLayersPanelHtml(current.imageLayers));
   }
 
   function renderStatusBar(): void {
@@ -243,6 +266,7 @@ async function runStudio({ host, storage, layout, showBanner, clearBanner }: Mou
   function refreshAll(): void {
     renderThemes();
     renderTemplates();
+    renderImageLayers();
     refreshInspectorFields();
     renderStrip();
     renderSidebarList();
@@ -794,6 +818,17 @@ async function runStudio({ host, storage, layout, showBanner, clearBanner }: Mou
   });
 
   presentDialog.wire();
+  bindImageLayersPanel(imageLayersPanel, {
+    getLayers: () => current.imageLayers ?? {},
+    onChange: (next, rerenderPanel) => {
+      current = { ...current, imageLayers: next };
+      markDirty();
+      if (rerenderPanel) renderImageLayers();
+      paintStage();
+      renderSidebarList();
+    },
+    onError: message => toast.show(message, { tone: "error" }),
+  });
   initSurfaceTooltips({ root: document.body });
   setSaveStatus("กำลังโหลด…", "saving");
   void loadAll().then(() => storage.set("lastDraftId", current.id).catch(() => undefined));
